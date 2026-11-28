@@ -138,6 +138,34 @@ sudo systemctl enable --now v100-unlock.service
 
 `--ndiv` picks any step the PLL can do at stock dividers, 13.5 MHz apart, from the card's stock clock (NDIV 65 on most V100s, 60 on the FHHL, 82 on the V100S) up to NDIV 82. Only NDIV 78 (the daily 1053 MHz) is validated, so any other value prints a warning: memtest it before relying on it. The same safety checks apply to every step: hardware-metered verification, and rollback if any card fails.
 
+| `--ndiv` | Memory clock | vs 877.5 MHz | Bandwidth | Notes |
+|---:|---:|---:|---:|---|
+| 60 | 810 MHz | −7.7% | 829 GB/s | FHHL stock |
+| 61 | 823.5 MHz | −6.2% | 843 GB/s | FHHL only |
+| 62 | 837 MHz | −4.6% | 857 GB/s | FHHL only |
+| 63 | 850.5 MHz | −3.1% | 870 GB/s | FHHL only |
+| 64 | 864 MHz | −1.5% | 884 GB/s | FHHL only |
+| 65 | 877.5 MHz | — | 898 GB/s | V100 stock |
+| 66 | 891 MHz | +1.5% | 912 GB/s | |
+| 67 | 904.5 MHz | +3.1% | 926 GB/s | |
+| 68 | 918 MHz | +4.6% | 939 GB/s | |
+| 69 | 931.5 MHz | +6.2% | 953 GB/s | |
+| 70 | 945 MHz | +7.7% | 967 GB/s | |
+| 71 | 958.5 MHz | +9.2% | 981 GB/s | |
+| 72 | 972 MHz | +10.8% | 995 GB/s | |
+| 73 | 985.5 MHz | +12.3% | 1009 GB/s | |
+| 74 | 999 MHz | +13.8% | 1022 GB/s | |
+| 75 | 1012.5 MHz | +15.4% | 1036 GB/s | |
+| 76 | 1026 MHz | +16.9% | 1050 GB/s | |
+| 77 | 1039.5 MHz | +18.5% | 1064 GB/s | |
+| **78** | **1053 MHz** | **+20.0%** | **1078 GB/s** | **daily (default), validated** |
+| 79 | 1066.5 MHz | +21.5% | 1091 GB/s | |
+| 80 | 1080 MHz | +23.1% | 1105 GB/s | `--sprint` |
+| 81 | 1093.5 MHz | +24.6% | 1119 GB/s | |
+| 82 | 1107 MHz | +26.2% | 1133 GB/s | V100S stock; threw errors on the test SXM2 cards |
+
+Bandwidth is the stock 898 GB/s scaled by clock. A value below a card's own stock is refused for that card, e.g. anything under 82 on a V100S.
+
 NVIDIA locked V100 memory clocks in the driver at 877.5 MHz even though the same GV100 silicon runs at 1107 MHz in the V100S. With root access to PCI BAR0, a single write of the HBM PLL multiplier (`27 MHz × NDIV / 2`) to the write-only multicast register `0x98BC98` switches all 16 memory partitions live in ~0.1 ms — no VBIOS flash, no driver reload, no reboot.
 
 Safety invariants:
